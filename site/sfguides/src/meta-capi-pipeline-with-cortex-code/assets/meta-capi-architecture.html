@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Meta CAPI Pipeline — Architecture</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/reactflow@11.11.4/dist/umd/index.js"></script>
+  <link href="https://unpkg.com/reactflow@11.11.4/dist/style.css" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body, #root { width: 100%; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; }
+    .node-box {
+      border-radius: 8px;
+      font-size: 12px;
+      text-align: center;
+      padding: 12px 16px;
+      border-width: 2px;
+      border-style: solid;
+      background: #ffffff;
+      min-width: 150px;
+    }
+    .node-title { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+    .node-subtitle { font-size: 11px; color: #666; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const { ReactFlow, Background, Controls, MarkerType, Position } = window.reactflow || window.ReactFlow;
+    const e = React.createElement;
+
+    function NodeContent({ title, subtitle }) {
+      return e('div', { className: 'node-box', style: { borderColor: 'inherit' } },
+        e('div', { className: 'node-title' }, title),
+        subtitle ? e('div', { className: 'node-subtitle' }, subtitle) : null
+      );
+    }
+
+    const nodes = [
+      // Groups
+      { id: 'g-cortex', type: 'group', position: { x: 0, y: 60 }, style: { width: 210, height: 140, background: 'rgba(229,219,255,0.25)', border: '2px solid #7048e8', borderRadius: 12, padding: 8 }, data: { label: 'Cortex Code' } },
+      { id: 'g-sources', type: 'group', position: { x: 0, y: 260 }, style: { width: 210, height: 320, background: 'rgba(211,249,216,0.25)', border: '2px solid #2f9e44', borderRadius: 12 }, data: { label: 'Source Data' } },
+      { id: 'g-pipeline', type: 'group', position: { x: 300, y: 0 }, style: { width: 240, height: 580, background: 'rgba(208,235,255,0.2)', border: '2px solid #29B5E8', borderRadius: 12 }, data: { label: 'Snowflake Pipeline' } },
+      { id: 'g-security', type: 'group', position: { x: 600, y: 0 }, style: { width: 210, height: 350, background: 'rgba(241,243,245,0.4)', border: '2px dashed #11567F', borderRadius: 12 }, data: { label: 'Security Layer' } },
+      { id: 'g-meta', type: 'group', position: { x: 880, y: 200 }, style: { width: 210, height: 300, background: 'rgba(231,240,255,0.3)', border: '2px solid #0866FF', borderRadius: 12 }, data: { label: 'Meta Platform' } },
+
+      // Cortex Code
+      { id: 'skill', position: { x: 20, y: 45 }, parentNode: 'g-cortex', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#7048e8' } }, e('div', { className: 'node-title' }, 'Meta CAPI Skill'), e('div', { className: 'node-subtitle' }, 'Conversational Interface')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+
+      // Sources
+      { id: 'orders', position: { x: 25, y: 45 }, parentNode: 'g-sources', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#2f9e44' } }, e('div', { className: 'node-title' }, 'Purchases'), e('div', { className: 'node-subtitle' }, 'Orders Table')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'leads', position: { x: 25, y: 135 }, parentNode: 'g-sources', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#2f9e44' } }, e('div', { className: 'node-title' }, 'Lead Submissions'), e('div', { className: 'node-subtitle' }, 'Forms Table')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'events', position: { x: 25, y: 225 }, parentNode: 'g-sources', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#2f9e44' } }, e('div', { className: 'node-title' }, 'Page Events'), e('div', { className: 'node-subtitle' }, 'Analytics Table')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+
+      // Pipeline
+      { id: 'stream', position: { x: 35, y: 45 }, parentNode: 'g-pipeline', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#29B5E8' } }, e('div', { className: 'node-title' }, 'CDC Stream'), e('div', { className: 'node-subtitle' }, 'Append-Only')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'view', position: { x: 35, y: 165 }, parentNode: 'g-pipeline', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#29B5E8' } }, e('div', { className: 'node-title' }, 'Mapping View'), e('div', { className: 'node-subtitle' }, 'SHA256 PII Hashing')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'staging', position: { x: 35, y: 290 }, parentNode: 'g-pipeline', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#29B5E8', background: '#e7f5ff' } }, e('div', { className: 'node-title' }, 'META_CAPI_EVENTS'), e('div', { className: 'node-subtitle' }, 'VARIANT Schema')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'task', position: { x: 35, y: 420 }, parentNode: 'g-pipeline', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#29B5E8' } }, e('div', { className: 'node-title' }, 'Scheduled Task'), e('div', { className: 'node-subtitle' }, 'Hourly Batch')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+
+      // Security
+      { id: 'secret', position: { x: 25, y: 40 }, parentNode: 'g-security', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#11567F', background: '#f8f9fa' } }, e('div', { className: 'node-title' }, 'Snowflake Secret'), e('div', { className: 'node-subtitle' }, 'Access Token')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'netrule', position: { x: 25, y: 140 }, parentNode: 'g-security', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#11567F', background: '#f8f9fa' } }, e('div', { className: 'node-title' }, 'Network Rule'), e('div', { className: 'node-subtitle' }, 'graph.facebook.com:443')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'integration', position: { x: 25, y: 245 }, parentNode: 'g-security', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#11567F', background: '#f8f9fa' } }, e('div', { className: 'node-title' }, 'External Access Integration'), e('div', { className: 'node-subtitle' }, '')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+
+      // UDTF (standalone)
+      { id: 'udtf', position: { x: 620, y: 430 },
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#29B5E8', background: '#d0ebff' } }, e('div', { className: 'node-title' }, 'send_to_meta_capi'), e('div', { className: 'node-subtitle' }, 'Python UDTF')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+
+      // Meta
+      { id: 'api', position: { x: 30, y: 50 }, parentNode: 'g-meta', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#0866FF' } }, e('div', { className: 'node-title' }, 'Graph API'), e('div', { className: 'node-subtitle' }, 'Conversions Endpoint')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+      { id: 'emq', position: { x: 30, y: 180 }, parentNode: 'g-meta', extent: 'parent',
+        data: { label: e('div', { className: 'node-box', style: { borderColor: '#0866FF' } }, e('div', { className: 'node-title' }, 'Events Manager'), e('div', { className: 'node-subtitle' }, 'Match Quality Score')) },
+        style: { padding: 0, border: 'none', background: 'transparent' } },
+    ];
+
+    const edges = [
+      { id: 'e1', source: 'skill', target: 'stream', animated: true, style: { stroke: '#7048e8', strokeWidth: 2, strokeDasharray: '5 5' }, label: 'setup / discover / deploy', labelStyle: { fontSize: 10, fill: '#7048e8' } },
+      { id: 'e2', source: 'orders', target: 'stream', style: { stroke: '#495057', strokeWidth: 2 }, label: 'New rows', labelStyle: { fontSize: 10 }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e3', source: 'stream', target: 'view', style: { stroke: '#29B5E8', strokeWidth: 2 }, label: 'Transform + Hash PII', labelStyle: { fontSize: 10 }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e4', source: 'view', target: 'staging', style: { stroke: '#29B5E8', strokeWidth: 2 }, label: 'Insert', labelStyle: { fontSize: 10 }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e5', source: 'staging', target: 'task', style: { stroke: '#29B5E8', strokeWidth: 2 }, label: 'Batch pending', labelStyle: { fontSize: 10 }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e6', source: 'task', target: 'udtf', style: { stroke: '#29B5E8', strokeWidth: 2 }, label: 'Invoke', labelStyle: { fontSize: 10 }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e7', source: 'secret', target: 'integration', style: { stroke: '#11567F', strokeWidth: 1, strokeDasharray: '3 3' }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e8', source: 'netrule', target: 'integration', style: { stroke: '#11567F', strokeWidth: 1, strokeDasharray: '3 3' }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e9', source: 'integration', target: 'udtf', style: { stroke: '#11567F', strokeWidth: 2, strokeDasharray: '5 5' }, label: 'Authorize', labelStyle: { fontSize: 10, fill: '#11567F' }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e10', source: 'udtf', target: 'api', style: { stroke: '#0866FF', strokeWidth: 3 }, label: 'HTTPS POST', labelStyle: { fontSize: 11, fontWeight: 600, fill: '#0866FF' }, markerEnd: { type: MarkerType.ArrowClosed } },
+      { id: 'e11', source: 'api', target: 'emq', style: { stroke: '#0866FF', strokeWidth: 1, strokeDasharray: '3 3' }, label: 'Delivery + EMQ', labelStyle: { fontSize: 10 }, markerEnd: { type: MarkerType.ArrowClosed } },
+    ];
+
+    function App() {
+      return e('div', { style: { width: '100%', height: '100vh' } },
+        e(ReactFlow, {
+          nodes: nodes,
+          edges: edges,
+          fitView: true,
+          fitViewOptions: { padding: 0.15 },
+          proOptions: { hideAttribution: true },
+          nodesDraggable: false,
+          nodesConnectable: false,
+          elementsSelectable: false,
+        },
+          e(Background, { color: '#e2e8f0', gap: 20, size: 1 }),
+          e(Controls, { showInteractive: false })
+        )
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(e(App));
+  </script>
+</body>
+</html>
